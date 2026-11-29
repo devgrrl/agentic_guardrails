@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- TEMPORARY screenshot harness: runs the real renderer in a plain browser.
+     The game domain (rules, odds, weights) is imported from src/main/game,
+     so paytable values and payouts are the shipped ones. Only SQLite
+     persistence is mocked. Delete this file after generating docs. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Slot Machine</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { classifyWin, evaluateGrid, getPayoutTable } from '/src/main/game/rules.ts'
+      import { CHALLENGE_CONFIGURATION, CONFIGURATIONS } from '/src/main/game/configuration.ts'
+      // ?mode=extended renders the five-reel machine from the same code
+      const CONFIG =
+        CONFIGURATIONS[new URLSearchParams(location.search).get('mode') ?? ''] ??
+        CHALLENGE_CONFIGURATION
+      import {
+        BET_MULTIPLIERS,
+        pickTier,
+        SPIN_COST
+      } from '/src/main/game/config.ts'
+
+      const state = {
+        name: '',
+        coins: CONFIG.startCoins,
+        multiplier: 1,
+        linesPlayed: CONFIG.paylines.length
+      }
+      const history = []
+      let forced = null
+
+      // Snapshot of real players from the SQLite database. Ten of them, because
+      // the board shows ten and a layout has to be checked at the size it
+      // actually reaches — a three-row mock would never find a short column.
+      const leaderboard = [
+        { name: 'amy', winnings: 812, total_spins: 83 },
+        { name: 'sarah', winnings: 519, total_spins: 61 },
+        { name: 'jack', winnings: 486, total_spins: 54 },
+        { name: 'priya', winnings: 964, total_spins: 121 },
+        { name: 'diego', winnings: 402, total_spins: 58 },
+        { name: 'mei', winnings: 731, total_spins: 110 },
+        { name: 'tomas', winnings: 288, total_spins: 47 },
+        { name: 'olu', winnings: 655, total_spins: 118 },
+        { name: 'hannah', winnings: 173, total_spins: 39 },
+        { name: 'ivan', winnings: 344, total_spins: 96 },
+        { name: 'noor', winnings: 210, total_spins: 74 }
+      ]
+
+      const stamp = (secondsAgo) =>
+        new Date(Date.now() - secondsAgo * 1000).toISOString().slice(0, 19).replace('T', ' ')
+
+      // Seed a plausible spin log
+      const seed = [
+        [['T2', 'T2', 'T5'], 15],
+        [['T1', 'T3', 'T4'], 0],
+        [['T4', 'T4', 'T1'], 17],
+        [['T3', 'T1', 'T6'], 0],
+        [['T1', 'T1', 'T1'], 30],
+        [['T5', 'T2', 'T3'], 0],
+        [['T2', 'T2', 'T2'], 40],
+        [['T6', 'T6', 'T3'], 21]
+      ]
+      // enough seeded spins for the live player to clear the ranking minimum
+      const cast = ['ryan', 'ryan', 'ryan', 'amy', 'ryan', 'ryan', 'jack', 'ryan']
+      seed.forEach(([symbols, win], i) =>
+        history.unshift({
+          player: cast[i % cast.length],
+          timestamp: stamp((seed.length - i) * 37),
+          symbols,
+          bet: SPIN_COST,
+          win
+        })
+      )
+
+      // Mirrors GameEngine.betFor(): one base stake per line played
+      const stakeFor = (lines, multiplier) => SPIN_COST * lines * multiplier
+      const betOf = () => stakeFor(state.linesPlayed, state.multiplier)
+      // Mirrors GameEngine.affordStake(): the multiplier gives way first
+      const affordStake = () => {
+        if (betOf() <= state.coins) return
+        const ok = BET_MULTIPLIERS.filter((m) => stakeFor(state.linesPlayed, m) <= state.coins)
+        if (ok.length > 0) {
+          state.multiplier = ok[ok.length - 1]
+          return
+        }
+        state.multiplier = 1
+        state.linesPlayed = Math.max(1, Math.floor(state.coins / SPIN_COST))
+      }
+      const gameState = () => ({
+        playerName: state.name,
+        coins: state.coins,
+        canSpin: state.coins >= betOf(),
+        isGameOver: state.coins < SPIN_COST,
+        spinCost: SPIN_COST,
+        startCoins: CONFIG.startCoins,
+        bet: betOf(),
+        multiplier: state.multiplier,
+        linesPlayed: state.linesPlayed,
+        betMultipliers: BET_MULTIPLIERS,
+        reelCount: CONFIG.reelCount,
+        rows: CONFIG.rows,
+        configurationId: CONFIG.id,
+        configurations: Object.values(CONFIGURATIONS).map(({ id, name }) => ({ id, name })),
+        paylines: CONFIG.paylines.map(({ id, label, rows }) => ({
+          id,
+          label,
+          rows
+        }))
+      })
+
+      window.api = {
+        async newGame(playerName) {
+          state.name = playerName
+          state.coins = CONFIG.startCoins
+          state.multiplier = 1
+          state.linesPlayed = CONFIG.paylines.length
+          return gameState()
+        },
+        // The harness picks its machine from the query string, so switching
+        // reloads rather than swapping in place.
+        async setConfiguration(id) {
+          location.search = `?mode=${id}`
+          return gameState()
+        },
+        async setBet(multiplier) {
+          if (!BET_MULTIPLIERS.includes(multiplier)) {
+            throw new Error(`Bet multiplier must be one of ${BET_MULTIPLIERS.join(', ')}`)
+          }
+          const bet = stakeFor(state.linesPlayed, multiplier)
+          if (bet > state.coins) {
+            throw new Error(`Not enough credits for a ${bet} bet`)
+          }
+          state.multiplier = multiplier
+          return gameState()
+        },
+        async setLines(lines) {
+          const available = CONFIG.paylines.length
+          if (!Number.isInteger(lines) || lines < 1 || lines > available) {
+            throw new Error(`Lines played must be a whole number from 1 to ${available}`)
+          }
+          const bet = stakeFor(lines, state.multiplier)
+          if (bet > state.coins) {
+            throw new Error(`Not enough credits for a ${bet} bet`)
+          }
+          state.linesPlayed = lines
+          return gameState()
+        },
+        async spin() {
+          const bet = betOf()
+          const multiplier = state.multiplier
+          if (state.coins < bet) throw new Error(`Not enough credits: this spin costs ${bet}`)
+          const line =
+            forced ?? Array.from({ length: CONFIG.reelCount }, () => pickTier(Math.random, CONFIG))
+          forced = null
+          // One-row machine: the grid is one symbol per reel
+          const reels = Array.from({ length: CONFIG.reelCount }, (_, r) =>
+            Array.from({ length: CONFIG.rows }, (_, row) =>
+              line[r] !== undefined && row === 0 ? line[r] : pickTier(Math.random, CONFIG)
+            )
+          )
+          const { win: baseWin, lines } = evaluateGrid(reels, CONFIG, state.linesPlayed)
+          const win = baseWin * multiplier
+          state.coins = state.coins - bet + win
+          history.unshift({ player: state.name, timestamp: stamp(0), symbols: line, bet, win })
+          affordStake()
+          return {
+            result: {
+              reels,
+              lines: lines.map((l) => ({ ...l, win: l.win * multiplier })),
+              ruleId: (lines.find((l) => l.win > 0) ?? lines[0]).ruleId,
+              kind: classifyWin(
+                baseWin,
+                lines.filter((l) => l.win > 0).map((l) => l.ruleId),
+                CHALLENGE_CONFIGURATION
+              ),
+              bet,
+              win,
+              multiplier,
+              coins: state.coins,
+              isGameOver: state.coins < SPIN_COST
+            },
+            state: gameState()
+          }
+        },
+        async restart() {
+          state.coins = CONFIG.startCoins
+          state.multiplier = 1
+          state.linesPlayed = CONFIG.paylines.length
+          return gameState()
+        },
+        async insertCredits() {
+          state.coins += CONFIG.startCoins
+          return gameState()
+        },
+        async endSession() {},
+        async getPayoutTable() {
+          return getPayoutTable(state.multiplier, CONFIG)
+        },
+        async getLeaderboard() {
+          const me = state.name || 'you'
+          const played = history.filter((h) => h.player === me)
+          const won = played.reduce((sum, h) => sum + h.win, 0)
+          // mirrors the real query: rank by net winnings per spin, with a
+          // minimum spin count so one lucky session cannot top the board
+          return [
+            ...leaderboard.filter((r) => r.name !== me),
+            { name: me, winnings: won, total_spins: played.length }
+          ]
+            .filter((r) => r.total_spins >= 10)
+            .sort((a, b) => b.winnings / b.total_spins - a.winnings / a.total_spins)
+            .slice(0, 10)
+        },
+        async getHistory() {
+          return history.slice(0, 50)
+        },
+        // No main process here, so nothing can ever raise one
+        onMainAlert() {
+          return () => {}
+        }
+      }
+
+      // Screenshot hooks
+      window.__demo = {
+        setCoins: (n) => (state.coins = n),
+        setBetMultiplier: (m) => (state.multiplier = m),
+        force: (symbols) => (forced = symbols)
+      }
+
+      await import('/src/renderer/src/main.tsx')
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+node_modules
+dist
+out
+.DS_Store
+.eslintcache
+*.log*
+
+# Local agent/editor workspace config. The governance framework in .claude/ is
+# tracked on purpose — it has to be reviewable — but personal overrides are not.
+.claude/settings.local.json
+
+# The screenshot / accessibility / layout harness is tracked: it imports the
+# real game domain, so a reviewer can regenerate the evidence and check that
+# the figures on screen are the shipped math rather than taking it on trust.

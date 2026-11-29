@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm test*)",
+      "Bash(yarn lint*)",
+      "Bash(yarn typecheck*)",
+      "Bash(yarn test*)",
+      "Bash(yarn format*)",
+      "Bash(yarn dev*)",
+      "Bash(yarn build*)",
+      "Bash(node scripts/**)",
+      "Bash(npx tsc*)",
+      "Bash(npx vitest*)",
+      "Bash(npx prettier*)",
+      "Bash(npx eslint*)",
+      "Bash(python*)",
+      "Bash(ls*)",
+      "Bash(cat*)",
+      "Bash(head*)",
+      "Bash(tail*)",
+      "Bash(grep*)",
+      "Bash(find*)",
+      "Bash(wc*)",
+      "Bash(echo*)",
+      "Bash(printf*)",
+      "Bash(pwd*)",
+      "Bash(which*)",
+      "Bash(sort*)",
+      "Bash(uniq*)",
+      "Bash(diff*)",
+      "Bash(sed -n*)",
+      "Bash(mkdir*)",
+      "Bash(cp*)",
+      "Bash(curl*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch --list*)",
+      "Bash(git rev-parse*)",
+      "Bash(git rev-list*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git restore*)",
+      "Bash(git reset*)",
+      "Bash(git stash list*)",
+      "Bash(git init*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(git merge*)",
+      "Bash(git rebase*)",
+      "Bash(npm install*)",
+      "Bash(npm uninstall*)",
+      "Bash(yarn add*)",
+      "Bash(yarn remove*)",
+      "Edit(/.claude/settings.json)",
+      "WebFetch"
+    ],
+    "deny": [
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git filter-branch*)",
+      "Bash(npm publish*)",
+      "Bash(yarn publish*)",
+      "Bash(curl * | sh)",
+      "Bash(curl * | bash)",
+      "Read(/.env)",
+      "Read(**/*.pem)",
+      "Read(**/id_rsa*)",
+      "Edit(/node_modules/**)",
+      "Edit(/out/**)",
+      "Edit(/dist/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-destructive-command.mjs",
+            "timeout": 20,
+            "statusMessage": "Checking for destructive operations..."
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-prohibited-edit.mjs",
+            "timeout": 20,
+            "statusMessage": "Checking edit against type and integrity rules..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/validate-change.mjs",
+            "timeout": 20,
+            "statusMessage": "Checking architecture boundaries..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/verify-completion.mjs",
+            "timeout": 90,
+            "statusMessage": "Checking completion claim..."
+          }
+        ]
+      }
+    ]
+  }
+}

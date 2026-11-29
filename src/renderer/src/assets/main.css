@@ -1,0 +1,1825 @@
+:root {
+  --bg: #050a06;
+  --bg-panel: #0a140c;
+  --bg-panel-2: #0d1a11;
+  /* Colour has roles: white carries information, the accent carries machine
+     state (borders, payline, active controls), grey carries labels. */
+  --fg: #e3ece5;
+  --fg-dim: #7e9686;
+  --fg-bright: #ffffff;
+  --accent: #33ff66;
+  --accent-hot: #b6ffce;
+  --danger: #ff4466;
+  --gold: #ffd24a;
+  --border: #1d8f3f;
+  --border-hot: #33ff66;
+  --glow: 0 0 6px rgba(51, 255, 102, 0.55);
+  --font: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+
+  /* Geometry is global, never themed: every theme is the same cabinet in a
+     different palette. Only colour, glyphs and sound change. --glass-edge
+     carries the theme's tint into the shared shadow. */
+  --panel-radius: 14px;
+  /* Gutter between the window edge and everything in it */
+  --app-gutter: 0.7rem;
+  --control-radius: 8px;
+  --border-width: 1px;
+  --panel-shadow: var(--glass-edge), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --panel-blur: blur(14px) saturate(1.25);
+  --title-size: 2rem;
+  --title-weight: 600;
+
+  /* Small radius for highlighted data rows — a row is not a control, so it
+     does not follow --control-radius. */
+  --radius-sm: 4px;
+  /* Hairline used for every separator inside a panel or meter strip */
+  --rule: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+
+  /* Stacking order, declared once and in order, so no layer is guessed:
+     ambient field < payline < CRT overlay < confetti < modals. */
+  --z-ambient: -1;
+  --z-payline: 1;
+  --z-crt: 10;
+  --z-confetti: 20;
+  --z-modal: 30;
+  --z-error: 40;
+
+  /* Reel cell tracks the fluid root font size, capped so 3 cells always fit.
+     The window shows 2 cells of height (half + full + half). */
+  --cell-base: min(10rem, 18vw, 21vh);
+
+  /* Deck key metrics — every deck dimension derives from these, so the
+     square audio/log keys always match the 2x2 grid exactly and a
+     breakpoint only has to restate the font size and padding. */
+  --key-font: 1rem;
+  --key-line: 1.2;
+  --key-pad-y: 0.55rem;
+  --key-pad-x: 0.8rem;
+  --key-border: var(--border-width);
+  --key-gap: 0.5rem;
+  --key-chars: 12ch;
+  --key-col: calc(var(--key-chars) + 2 * var(--key-pad-x));
+  --key-h: calc(var(--key-font) * var(--key-line) + 2 * var(--key-pad-y) + 2 * var(--key-border));
+  --key-block: calc(2 * var(--key-h) + var(--key-gap));
+
+  /* Glass tokens */
+  --glass: rgba(10, 26, 15, 0.38);
+  --glass-deep: rgba(4, 12, 7, 0.52);
+  --glass-border: rgba(51, 255, 102, 0.3);
+  --glass-edge: inset 0 1px 0 rgba(182, 255, 206, 0.14);
+
+  /* Accent-derived tokens (overridden per theme) */
+  --glow-strong: rgba(51, 255, 102, 0.8);
+  --glow-soft: rgba(51, 255, 102, 0.25);
+  --reel-border: rgba(47, 174, 87, 0.45);
+  --btn-text: #03140a;
+  --btn-grad-a: rgba(120, 255, 170, 0.95);
+  --btn-grad-b: rgba(38, 215, 110, 0.88);
+  --btn-border: rgba(182, 255, 206, 0.5);
+  --orb-a: rgba(51, 255, 102, 0.16);
+  --orb-b: rgba(64, 255, 180, 0.12);
+  --orb-c: rgba(255, 210, 74, 0.07);
+  --orb-d: rgba(47, 174, 87, 0.1);
+}
+
+/* --- theme palettes (data-theme is stamped by ThemeProvider) -------------
+   A theme is a palette and nothing else. Every token below is a colour;
+   geometry and type live in :root and are shared by all three. */
+
+/* Lantern-lit brass over dark wood */
+:root[data-theme='pirate'] {
+  --bg: #0c0805;
+  --bg-panel: #16100a;
+  --bg-panel-2: #1f150d;
+  --fg: #f5ece0;
+  --fg-dim: #a89377;
+  --fg-bright: #ffffff;
+  --accent: #ffc257;
+  --accent-hot: #ffe1a3;
+  --gold: #ffd24a;
+  --border: #9a742f;
+  --border-hot: #ffc257;
+  --glow: 0 0 6px rgba(255, 194, 87, 0.55);
+
+  --glass: rgba(40, 26, 12, 0.42);
+  --glass-deep: rgba(16, 10, 4, 0.6);
+  --glass-border: rgba(255, 194, 87, 0.32);
+  --glass-edge: inset 0 1px 0 rgba(255, 243, 214, 0.16);
+  --glow-strong: rgba(255, 194, 87, 0.85);
+  --glow-soft: rgba(255, 194, 87, 0.28);
+  --reel-border: rgba(201, 160, 94, 0.5);
+  --btn-text: #2a1804;
+  --btn-grad-a: rgba(255, 222, 130, 0.97);
+  --btn-grad-b: rgba(240, 160, 55, 0.9);
+  --btn-border: rgba(255, 243, 214, 0.55);
+  --orb-a: rgba(255, 194, 87, 0.15);
+  --orb-b: rgba(0, 150, 140, 0.11);
+  --orb-c: rgba(200, 70, 35, 0.09);
+  --orb-d: rgba(120, 85, 30, 0.12);
+}
+
+/* Cold instrument glass */
+:root[data-theme='space'] {
+  --bg: #04051a;
+  --bg-panel: #0a0c26;
+  --bg-panel-2: #101433;
+  --fg: #e4edf7;
+  --fg-dim: #8095b5;
+  --fg-bright: #ffffff;
+  --accent: #6fe3ff;
+  --accent-hot: #d6f6ff;
+  --gold: #ff7ae0;
+  --border: #31518f;
+  --border-hot: #6fe3ff;
+  --glow: 0 0 6px rgba(111, 227, 255, 0.5);
+
+  --glass: rgba(14, 20, 52, 0.4);
+  --glass-deep: rgba(5, 8, 28, 0.55);
+  --glass-border: rgba(111, 227, 255, 0.28);
+  --glass-edge: inset 0 1px 0 rgba(214, 246, 255, 0.14);
+  --glow-strong: rgba(111, 227, 255, 0.8);
+  --glow-soft: rgba(111, 227, 255, 0.25);
+  --reel-border: rgba(125, 155, 214, 0.45);
+  --btn-text: #03182a;
+  --btn-grad-a: rgba(140, 235, 255, 0.95);
+  --btn-grad-b: rgba(60, 150, 255, 0.85);
+  --btn-border: rgba(214, 246, 255, 0.5);
+  --orb-a: rgba(111, 227, 255, 0.14);
+  --orb-b: rgba(150, 90, 255, 0.13);
+  --orb-c: rgba(255, 122, 224, 0.09);
+  --orb-d: rgba(60, 90, 220, 0.12);
+}
+
+/*
+ * Fluid scale: the root font size tracks the smaller viewport dimension,
+ * everything below is sized in rem, so the whole machine scales from a
+ * narrow 360px window up to fullscreen without per-element media queries.
+ */
+html {
+  font-size: clamp(11px, 1.5vmin + 4px, 24px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Ambient glow field behind the glass panels — gives the blur something to refract */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 22% 28%, var(--orb-a) 0%, transparent 30%),
+    radial-gradient(circle at 78% 70%, var(--orb-b) 0%, transparent 32%),
+    radial-gradient(circle at 62% 12%, var(--orb-c) 0%, transparent 26%),
+    radial-gradient(circle at 12% 82%, var(--orb-d) 0%, transparent 28%);
+  filter: blur(90px);
+  animation: orb-drift 26s ease-in-out infinite alternate;
+  z-index: var(--z-ambient);
+}
+
+@keyframes orb-drift {
+  from {
+    transform: translate(-3%, -2%) scale(1);
+  }
+  to {
+    transform: translate(3%, 3%) scale(1.12);
+  }
+}
+
+/* Keyboard focus is always visible */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A scrollable panel is focusable so it can be scrolled from the keyboard.
+   Its ring draws inside the border, where neither the column edge nor the
+   panel's own fade mask can clip it. */
+.panel:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Slim themed scrollbars — any scrollbar that does appear looks intentional */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-dim);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* CRT scanlines + vignette + faint phosphor flicker */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.18) 3px
+    ),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+  animation: crt-flicker 4s infinite;
+  z-index: var(--z-crt);
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.86;
+  }
+  94% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.93;
+  }
+}
+
+.app {
+  height: 100%;
+  padding: var(--app-gutter);
+}
+
+.app--boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- full-viewport data layout: paytable | cabinet | leaderboard+log ----- */
+
+.layout {
+  display: grid;
+  /* Sidebar fits the paytable's widest row: combo + odds + payout */
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  gap: 0.8rem;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The play area fills the rest of the window */
+.layout__center {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  /* Safety scrollbar only when the window is very short; never horizontal */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.layout__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+
+/* The paytable is the unbounded panel — a five-reel machine has thirty rows —
+   so it absorbs the spare height and scrolls if it must. The leaderboard is
+   bounded at ten rows, so it takes exactly what it needs and never scrolls. */
+.layout__side > .panel:first-child {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Fade the last few pixels so a scrolled-off row trails away instead of
+     being sliced in half by the panel edge. The fade is shorter than the
+     panel's own bottom padding plus a hair, so when the table does fit it
+     reads as a vignette rather than a cut. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+}
+
+.layout__side > .panel:last-child {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  background: var(--glass);
+  backdrop-filter: var(--panel-blur);
+  box-shadow: var(--panel-shadow);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.panel__title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-shadow: var(--glow);
+}
+
+.panel__hint {
+  color: var(--fg-dim);
+  font-size: 0.8rem;
+}
+
+/* Panel launchers riding inside the cabinet window (compact mode) */
+.icon-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.icon-button {
+  width: 4.4rem;
+  height: 4.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  background: var(--bg-panel-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--fg-dim);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.icon-button__glyph {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.icon-button__label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.icon-button--muted {
+  opacity: 0.45;
+}
+
+/* Deck variant: a square key matching the 2x2 grid beside it. The width is
+   stated (not aspect-ratio) because a stretched flex item sizes its main
+   axis from content — but it derives from the same key tokens as the grid,
+   so the two can never drift apart. */
+.icon-button--square {
+  width: var(--key-block);
+  height: auto;
+  align-self: stretch;
+  gap: 0.3em;
+}
+
+.icon-button--square .icon-button__glyph {
+  font-size: calc(var(--key-font) * 2);
+}
+
+.icon-button--square .icon-button__label {
+  font-size: calc(var(--key-font) * 0.7);
+}
+
+.icon-button:hover {
+  color: var(--fg);
+  border-color: var(--border-hot);
+}
+
+/* Small-screen host for a panel inside a modal */
+.panel-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(92vw, 30rem);
+}
+
+.panel-modal > .panel {
+  width: 100%;
+  max-height: 70vh;
+}
+
+/* --- name entry ---------------------------------------------------------- */
+
+.name-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.name-entry__title {
+  font-size: 2.4rem;
+  text-shadow: var(--glow);
+}
+
+.name-entry__hint {
+  color: var(--fg-dim);
+  font-size: 0.9rem;
+}
+
+.name-entry__input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--glass-deep);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--fg-bright);
+  font-family: inherit;
+  font-size: 1.05rem;
+  text-align: center;
+  box-shadow: var(--glass-edge);
+}
+
+.name-entry__input:focus {
+  box-shadow: var(--glow);
+}
+
+.name-entry__error {
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+/* --- cabinet layout (stepper-style: marquee / window / meters / deck) ---- */
+
+.cabinet {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  /* Breathes on tall windows, tightens on short ones */
+  gap: clamp(0.5rem, 1.6vh, 1.2rem);
+  width: 100%;
+  height: 100%;
+  padding: clamp(0.7rem, 1.6vh, 1.3rem) clamp(1.4rem, 4vw, 3.5rem);
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  background: var(--glass);
+  backdrop-filter: var(--panel-blur);
+  box-shadow:
+    var(--panel-shadow),
+    0 0 24px var(--glow-soft);
+}
+
+/* Diagonal light streak across the glass */
+.cabinet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.02) 52%,
+    transparent 62%
+  );
+}
+
+/* Chase lights: a marching divider between the title and the player name */
+.cabinet__lights {
+  width: min(26rem, 70%);
+  height: 0.3rem;
+  margin: clamp(0.35rem, 0.9vh, 0.7rem) 0;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 0.3rem, transparent 0.3rem 0.9rem);
+  filter: drop-shadow(0 0 4px var(--glow-strong));
+  opacity: 0.7;
+  animation: chase-lights 0.9s steps(3) infinite;
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+
+@keyframes chase-lights {
+  to {
+    background-position-x: 0.9rem;
+  }
+}
+
+/* Marquee: a floating neon sign, not a box */
+.cabinet__marquee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  padding: 0 0 0.5rem;
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.cabinet__title {
+  font-size: var(--title-size);
+  font-weight: var(--title-weight);
+  color: var(--fg-bright);
+  text-shadow:
+    0 0 2px var(--fg-bright),
+    0 0 12px var(--glow-strong),
+    0 0 34px var(--glow-soft);
+}
+
+.cabinet__player {
+  color: var(--fg-dim);
+  font-size: 0.8rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Reel window shrink-wraps its reels; payline markers sit on its edges */
+.cabinet__window {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* Meter deck: one continuous LED strip, segmented by hairlines.
+   overflow:hidden is what rounds the ends of the strip, which also means a
+   squeezed strip clips its own digits — so it never shrinks. The reel window
+   gives up height instead; its cells are already viewport-capped. */
+.cabinet__meters {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+  background: var(--glass-deep);
+  backdrop-filter: var(--panel-blur);
+  box-shadow:
+    var(--glass-edge),
+    inset 0 0 18px rgba(0, 0, 0, 0.45);
+}
+
+.meter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.meter + .meter {
+  border-left: var(--rule);
+}
+
+.meter__label {
+  color: var(--fg-dim);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+}
+
+.meter__value {
+  font-size: 1.9rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--fg-bright);
+  text-shadow: 0 0 14px var(--glow-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Button deck: service buttons left, big spin right */
+.cabinet__deck {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.2rem;
+}
+
+/* Service keys plus (on wide screens) the square audio key beside them */
+.cabinet__controls {
+  display: flex;
+  align-items: stretch;
+  gap: var(--key-gap);
+}
+
+/* 2x2 grid of identically sized service keys */
+.cabinet__services {
+  display: grid;
+  grid-template-columns: repeat(2, var(--key-col));
+  gap: var(--key-gap);
+}
+
+/* Fixed geometry, so cycling labels (theme:pirate…) never resize a key */
+.cabinet__services .text-button {
+  width: 100%;
+  min-width: 0;
+  padding: var(--key-pad-y) var(--key-pad-x);
+  border-width: var(--key-border);
+  font-size: var(--key-font);
+  line-height: var(--key-line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cabinet__deck-right {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+/* --- bet selector (stake keys, under the meters) ------------------------- */
+
+.bet-selector {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: var(--key-gap);
+}
+
+/* Keys carry their own text; without this they refuse to narrow and push the
+   cabinet wider than the viewport on a very small screen. */
+.bet-key {
+  min-width: 0;
+}
+
+.bet-selector__label {
+  display: flex;
+  align-items: center;
+  padding-right: 0.2rem;
+  color: var(--fg-dim);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+}
+
+/* Equal-width keys that fill the strip, so the row matches the meters above */
+.bet-key {
+  flex: 1;
+  padding: 0.4rem 0;
+  background: var(--bg-panel-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: var(--glass-edge);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.bet-key:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: var(--border-hot);
+}
+
+.bet-key--active {
+  color: var(--fg-bright);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel-2));
+  box-shadow:
+    var(--glass-edge),
+    0 0 10px var(--glow-soft);
+}
+
+/* Unaffordable stakes stay visible so the cost of the next one is legible */
+.bet-key:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* --- reels --------------------------------------------------------------- */
+
+.reels {
+  position: relative;
+  /* Every machine gets a reel window of the same height, whatever its shape.
+     The window is always (rows + edge) cells tall, so dividing the base cell
+     by that keeps the total constant: a one-row machine is 2 cells (a half
+     neighbour, the payline, a half neighbour) at exactly --cell-base, and a
+     three-row machine is 3 cells at two thirds of it. The classic machine is
+     therefore untouched, and the five-reel one fills the space it was
+     leaving empty. */
+  --rows: 1;
+  --edge: 1;
+  --cell: calc(var(--cell-base) * 2 / (var(--rows) + var(--edge)));
+  display: flex;
+  width: fit-content;
+  --reel-pad-y: 1.1rem;
+  --reel-pad-x: 1.4rem;
+  gap: 0.9rem;
+  padding: var(--reel-pad-y) var(--reel-pad-x);
+  border: calc(var(--border-width) + 1px) solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  background: var(--glass);
+  backdrop-filter: var(--panel-blur);
+  box-shadow:
+    var(--glass-edge),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 34px rgba(0, 0, 0, 0.4),
+    0 0 18px var(--glow-soft);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* The window comes alive while the drums turn */
+.reels--spinning {
+  border-color: var(--accent);
+  box-shadow:
+    var(--glass-edge),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 34px rgba(0, 0, 0, 0.4),
+    0 0 30px var(--glow-soft);
+}
+
+/* Paylines: one polyline per configured line, drawn over the reel area. The
+   viewBox is percentage space, so a diagonal stays a diagonal at any size and
+   a one-row machine's single centre line needs no special case. */
+.reels__paylines {
+  position: absolute;
+  top: var(--reel-pad-y);
+  left: var(--reel-pad-x);
+  /* An <svg> is a replaced element: `inset` alone leaves it at its intrinsic
+     300x150 instead of stretching, which put the payline below the reels.
+     Sizing it explicitly against the padding box is what makes it track. */
+  width: calc(100% - 2 * var(--reel-pad-x));
+  height: calc(100% - 2 * var(--reel-pad-y));
+  overflow: visible;
+  pointer-events: none;
+  z-index: var(--z-payline);
+}
+
+/* Each line gets its own hue off the theme accent, so several paying at once
+   stay tellable apart. Rotating the accent keeps every theme's palette. */
+.reels__payline {
+  fill: none;
+  stroke: var(--accent);
+  filter: hue-rotate(calc(var(--line, 0) * 47deg)) drop-shadow(0 0 3px var(--glow-soft));
+  /* Keeps the stroke even despite the non-uniform viewBox scale */
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0.28;
+}
+
+/* A line that paid: full strength, thicker, and pulsing once so the eye
+   catches which of five it was. */
+.reels__payline--won {
+  opacity: 1;
+  stroke-width: 3.5;
+  filter: hue-rotate(calc(var(--line, 0) * 47deg)) drop-shadow(0 0 6px var(--glow-strong));
+  animation: payline-won 1.2s ease-out;
+}
+
+@keyframes payline-won {
+  0%,
+  100% {
+    stroke-width: 3.5;
+  }
+  40% {
+    stroke-width: 6;
+  }
+}
+
+/* Numbered badges down each side of the reel window, as on a real cabinet */
+.payline-badges {
+  position: absolute;
+  top: var(--reel-pad-y);
+  bottom: var(--reel-pad-y);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  pointer-events: none;
+  z-index: var(--z-payline);
+}
+
+.payline-badges--left {
+  left: 0.15rem;
+}
+
+.payline-badges--right {
+  right: 0.15rem;
+}
+
+.payline-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  filter: hue-rotate(calc(var(--line, 0) * 47deg));
+  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+
+.payline-badge--won {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--fg-bright);
+  opacity: 1;
+}
+
+.reels--spinning .reels__payline {
+  animation: payline-pulse 0.7s ease-in-out infinite;
+}
+
+@keyframes payline-pulse {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Payline markers */
+.reels::before,
+.reels::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0.4rem solid transparent;
+  z-index: var(--z-payline);
+}
+
+.reels::before {
+  left: 0.3rem;
+  border-left-color: var(--accent);
+}
+
+.reels::after {
+  right: 0.3rem;
+  border-right-color: var(--accent);
+}
+
+.cabinet--jackpot .reels {
+  animation: jackpot-flash 0.5s ease-in-out 3;
+}
+
+@keyframes jackpot-flash {
+  50% {
+    box-shadow:
+      inset 0 0 24px rgba(0, 0, 0, 0.4),
+      0 0 28px color-mix(in srgb, var(--gold) 85%, transparent);
+    border-color: var(--gold);
+  }
+}
+
+.reel {
+  position: relative;
+  width: var(--cell);
+  /* Stepper window. A one-row machine shows half a cell, the payline cell and
+     half a cell; a taller machine shows its rows outright. --rows is set from
+     the configuration by the Reel component. */
+  /* --rows and --edge are inherited from .reels, which sizes --cell from them */
+  height: calc(var(--cell) * (var(--rows) + var(--edge)));
+  overflow: hidden;
+  border: var(--border-width) solid var(--reel-border);
+  border-radius: var(--control-radius);
+  background: var(--glass-deep);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    var(--glass-edge),
+    inset 0 0 18px rgba(0, 0, 0, 0.45);
+}
+
+.reel__strip {
+  display: flex;
+  flex-direction: column;
+  animation: reel-spin 0.4s linear infinite;
+  filter: blur(1.5px);
+}
+
+/* Resting stack, centred so the half-cut neighbours sit on the window edges */
+.reel__rest {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(var(--cell) * -0.5 * var(--edge));
+  animation: reel-settle 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.reel__cell {
+  width: var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--cell) * 0.55);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.reel__cell--edge {
+  opacity: 0.85;
+}
+
+/* Drum illusion: edge fades + horizontal curvature + top sheen */
+.reel__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.38) 0%,
+      rgba(0, 0, 0, 0) 14%,
+      rgba(0, 0, 0, 0) 86%,
+      rgba(0, 0, 0, 0.38) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.32) 0%,
+      rgba(0, 0, 0, 0) 16%,
+      rgba(0, 0, 0, 0) 84%,
+      rgba(0, 0, 0, 0.32) 100%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 18%);
+}
+
+@keyframes reel-spin {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes reel-settle {
+  from {
+    transform: translateY(-45%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Winning reels: glyph pulses and the frame glows */
+.reel--winner {
+  border-color: var(--accent);
+  animation: reel-winner-glow 1.3s ease-out;
+}
+
+.reel--winner .reel__cell--settled {
+  animation: reel-winner-pulse 1.3s ease-in-out;
+}
+
+.cabinet--jackpot .reel--winner {
+  border-color: var(--gold);
+  animation-name: reel-winner-glow-gold;
+}
+
+@keyframes reel-winner-glow {
+  0%,
+  100% {
+    box-shadow: none;
+  }
+  30% {
+    box-shadow:
+      0 0 18px var(--glow-strong),
+      inset 0 0 12px var(--glow-soft);
+  }
+}
+
+@keyframes reel-winner-glow-gold {
+  0%,
+  100% {
+    box-shadow: none;
+  }
+  30% {
+    box-shadow:
+      0 0 22px color-mix(in srgb, var(--gold) 85%, transparent),
+      inset 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent);
+  }
+}
+
+@keyframes reel-winner-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.2);
+  }
+  40% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  80% {
+    transform: scale(1);
+  }
+}
+
+/* Confetti overlay: fixed to the viewport (portal-mounted), can never
+   create scrollable overflow */
+.confetti-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-confetti);
+}
+
+/* --- message line (VFD-style, between window and meters) ----------------- */
+
+/* Message line: quiet text between bezel and meters, terminal cursor */
+.message-line {
+  min-height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 1.2rem;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.message-line__idle {
+  color: var(--fg-dim);
+}
+
+.message-line__win {
+  color: var(--fg-bright);
+  text-shadow: var(--glow);
+  animation: banner-pop 0.25s ease-out;
+}
+
+.message-line__win--jackpot {
+  color: var(--gold);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+
+.message-line__lose {
+  color: var(--fg-dim);
+}
+
+.message-line--error {
+  color: var(--danger);
+}
+
+@keyframes banner-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* --- buttons ------------------------------------------------------------- */
+
+.spin-button {
+  position: relative;
+  padding: 1rem 2.4rem;
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--btn-text);
+  background: linear-gradient(180deg, var(--btn-grad-a) 0%, var(--btn-grad-b) 100%);
+  border: var(--border-width) solid var(--btn-border);
+  border-radius: var(--control-radius);
+  cursor: pointer;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.spin-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+.spin-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* While the reels turn: same size, same label, gentle pulse */
+.spin-button--spinning:disabled {
+  opacity: 0.9;
+  cursor: wait;
+  box-shadow: none;
+  animation: spin-button-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes spin-button-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.text-button {
+  background: var(--bg-panel-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--control-radius);
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  box-shadow: var(--glass-edge);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.text-button:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: var(--border-hot);
+}
+
+.text-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Bill acceptor: same key geometry, unmistakably gold */
+.text-button--gold {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-color: var(--gold);
+  color: var(--gold);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--gold) 45%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 25%, transparent),
+    0 0 10px color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+.text-button--gold:hover:not(:disabled) {
+  color: var(--fg-bright);
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 30%, transparent),
+    0 0 16px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+/* Queued auto-spins, badged on the SPIN button (never affects its size) */
+.spin-button__count {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  min-width: 1.6rem;
+  padding: 0.1rem 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border);
+  background: var(--bg-panel);
+  color: var(--fg-bright);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 10px var(--glow-soft);
+}
+
+/* Auto-spin toggle, sitting beside SPIN on the deck */
+.auto-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--fg-dim);
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+
+.auto-switch--on {
+  color: var(--fg);
+}
+
+.auto-switch__label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.auto-switch__track {
+  position: relative;
+  width: 2.6rem;
+  height: 1.3rem;
+  border-radius: 999px;
+  border: var(--border-width) solid var(--glass-border);
+  background: var(--glass-deep);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.auto-switch--on .auto-switch__track {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 0 10px var(--glow-soft);
+}
+
+.auto-switch__knob {
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(160deg, var(--btn-grad-a), var(--btn-grad-b));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  opacity: 0.5;
+  transition:
+    left 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.18s ease;
+}
+
+.auto-switch--on .auto-switch__knob {
+  left: calc(100% - 1.1rem);
+  opacity: 1;
+}
+
+/* --- game over modal ----------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 2rem 2.5rem;
+  background: var(--bg-panel);
+  border: var(--border-width) solid var(--danger);
+  border-radius: var(--panel-radius);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  max-width: min(90vw, 26rem);
+}
+
+.modal__title {
+  color: var(--danger);
+  font-size: 1.6rem;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--danger) 60%, transparent);
+}
+
+.modal__text {
+  color: var(--fg-dim);
+  font-size: 0.95rem;
+}
+
+.modal__text--fine {
+  font-size: 0.8rem;
+  max-width: 26rem;
+}
+
+.modal__buttons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* --- data rows (shared by paytable / history / leaderboard panels) ------- */
+
+.paytable {
+  --combo: 3;
+  /* Glyphs and text shrink as the combination gets longer, so a five-reel
+     table fits the same column a three-reel one does. */
+  --combo-scale: calc(3 / var(--combo));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.paytable__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.28rem 0.4rem;
+  border-bottom: var(--rule);
+}
+
+.paytable__row:last-child {
+  border-bottom: none;
+}
+
+.paytable__row--jackpot {
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.paytable__row--jackpot .paytable__win {
+  color: var(--gold);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent);
+}
+
+.paytable__combo {
+  display: flex;
+  align-items: center;
+  gap: calc(0.55rem * var(--combo-scale));
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Odds sit between the combination and its payout */
+.paytable__odds {
+  color: var(--fg-dim);
+  font-size: calc(0.72rem * max(0.85, var(--combo-scale)));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  /* The odds are the least important column, so they give way first */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paytable__combo--text {
+  color: var(--fg-dim);
+}
+
+.paytable__glyph {
+  font-size: calc(1.25rem * var(--combo-scale));
+  line-height: 1;
+}
+
+.paytable__any {
+  color: var(--fg-dim);
+  font-size: calc(0.85rem * var(--combo-scale));
+  border: 1px dashed var(--fg-dim);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem calc(0.45rem * var(--combo-scale));
+  white-space: nowrap;
+}
+
+.paytable__win {
+  font-size: calc(1rem * max(0.85, var(--combo-scale)));
+  font-weight: 700;
+  color: var(--fg-bright);
+  min-width: 4ch;
+  text-align: right;
+  /* The payout must never be the thing that gets cut */
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* --- history modal (shares paytable row styles) -------------------------- */
+
+.history__time {
+  color: var(--fg-dim);
+  font-size: 0.85rem;
+  min-width: 8ch;
+}
+
+.history__glyph {
+  font-size: 1.2rem;
+}
+
+.history__player {
+  color: var(--fg);
+  font-size: 0.78rem;
+  max-width: 7ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history__win--loss {
+  color: var(--fg-dim);
+  font-weight: 400;
+}
+
+/* --- leaderboard modal (shares paytable row styles) ---------------------- */
+
+.leaderboard__head {
+  color: var(--fg-dim);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.leaderboard__rank {
+  min-width: 2ch;
+  color: var(--fg-dim);
+}
+
+.leaderboard__name {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard__stat {
+  min-width: 5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard__row--me {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.leaderboard__row--me .leaderboard__name {
+  color: var(--fg-bright);
+}
+
+/* Active auto-spin button */
+.text-button--active {
+  color: var(--accent-hot);
+  border-color: var(--border-hot);
+}
+
+/* --- reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+
+  .reel__strip {
+    animation: none;
+    filter: none;
+  }
+
+  .reel__rest,
+  .reel--winner,
+  .reel--winner .reel__cell--settled,
+  .cabinet--jackpot .reels,
+  .message-line__win,
+  .spin-button--spinning:disabled,
+  .cabinet__lights,
+  .cabinet__title,
+  .reels--spinning .reels__payline {
+    animation: none;
+  }
+}
+
+/* --- small screens: cabinet only, data panels behind deck buttons -------- */
+
+/* Short windows: the reel cell is normally bound by 10rem, which tracks the
+   smaller viewport axis. On a short-but-wide window (a 1366x768 laptop) that
+   still leaves the cabinet taller than its box, and the meter strip clips its
+   own digits. Capping the cell against height instead keeps everything on
+   screen without a scrollbar. */
+@media (max-height: 900px) {
+  :root {
+    --cell-base: min(10rem, 18vw, 16vh);
+  }
+}
+
+@media (max-width: 64rem) {
+  :root {
+    /* Height is the scarce axis here: let the reels take what it allows */
+    --cell-base: min(8.5rem, 22vw, 18vh);
+    /* Restating these two rescales every deck key, the grid, and the
+       square keys together */
+    --key-font: 0.85rem;
+    --key-pad-y: 0.45rem;
+    --key-pad-x: 0.5rem;
+  }
+
+  .app--game {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .layout {
+    display: flex;
+    justify-content: center;
+    /* Centered as a block, but never clipped when taller than the window */
+    align-items: safe center;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .layout__center {
+    align-items: flex-start;
+    overflow-y: visible;
+  }
+
+  /* Compact cabinet hugs its content — no stretch, no dead space */
+  .cabinet {
+    gap: 0.7rem;
+    padding: 1rem 1.1rem;
+    width: min(42rem, 100%);
+    height: auto;
+    justify-content: flex-start;
+  }
+
+  .cabinet__title {
+    font-size: 1.3rem;
+  }
+
+  .cabinet__marquee {
+    padding: 0.45rem 0.8rem;
+    gap: 0.3rem;
+  }
+
+  .message-line {
+    min-height: 2.1rem;
+    font-size: 0.95rem;
+  }
+
+  .meter {
+    padding: 0.3rem 0.6rem;
+  }
+
+  .meter__value {
+    font-size: 1.4rem;
+  }
+
+  .spin-button {
+    font-size: 1.1rem;
+    padding: 0.7rem 1.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  /* At this width the reel window and the icon rail beside it together exceed
+     the cabinet, so the drums and their surround tighten to make room. */
+  :root {
+    --cell-base: min(10rem, 15vw, 16vh);
+  }
+
+  .cabinet__window {
+    gap: 0.5rem;
+  }
+
+  .reels {
+    --reel-pad-y: 0.7rem;
+    --reel-pad-x: 0.8rem;
+    gap: 0.5rem;
+  }
+
+  .cabinet__deck {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cabinet__services {
+    justify-content: center;
+  }
+
+  .cabinet__deck-right {
+    justify-content: center;
+  }
+
+  .cabinet__meters {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- machine switch (feature-flagged) ------------------------------------ */
+
+/* Top-right of the window, deliberately outside the cabinet: it is a
+   development affordance for switching configured machines, not part of the
+   machine itself. */
+.config-switch {
+  position: fixed;
+  /* Inside the cabinet's rounded corner rather than across it. The gutter
+     alone puts the switch level with the panel edge, where the corner is
+     still curving away underneath it, so half the radius comes off too. */
+  top: calc(var(--app-gutter) + var(--panel-radius) / 2);
+  right: calc(var(--app-gutter) + var(--panel-radius) / 2);
+  z-index: var(--z-crt);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.4rem;
+  border: var(--border-width) solid var(--glass-border);
+  border-radius: var(--control-radius);
+  background: var(--glass-deep);
+  backdrop-filter: var(--panel-blur);
+}
+
+.config-switch__label {
+  color: var(--fg-dim);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+}
+
+.config-switch__key {
+  padding: 0.15rem 0.5rem;
+  background: none;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.config-switch__key:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: var(--border-hot);
+}
+
+.config-switch__key--active {
+  color: var(--fg-bright);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  cursor: default;
+}
+
+/* --- keyboard legend ----------------------------------------------------- */
+
+.kbd-toggle {
+  align-self: flex-start;
+}
+
+.kbd-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.kbd-list__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.26rem 0.2rem;
+  border-bottom: var(--rule);
+}
+
+.kbd-list__row:last-child {
+  border-bottom: none;
+}
+
+/* Fixed key column so the descriptions line up as a readable list */
+.kbd-list__row dt {
+  flex: 0 0 4.5rem;
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 2.2rem;
+  padding: 0.1rem 0.4rem;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel-2);
+  box-shadow:
+    var(--glass-edge),
+    0 1px 0 rgba(0, 0, 0, 0.5);
+  color: var(--fg-bright);
+  font-family: inherit;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.kbd-list__desc {
+  margin: 0;
+  min-width: 0;
+  color: var(--fg-dim);
+  font-size: 0.78rem;
+}
+
+/* Present to assistive technology, absent from the visual design. Used for
+   the balance announcement, which is on the meters visually but must reach a
+   screen reader through the one live region. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- failure line -------------------------------------------------------- */
+
+/* Pinned to the bottom, and absent from the DOM until something fails. In
+   normal play nothing ever puts it on screen. */
+.error-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-error);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  background: color-mix(in srgb, var(--danger) 16%, var(--bg));
+  border-top: var(--border-width) solid var(--danger);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.error-bar__label {
+  color: var(--danger);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.error-bar__message {
+  color: var(--fg-bright);
+  flex-shrink: 0;
+}
+
+/* The underlying error text is the part that can run long */
+.error-bar__detail {
+  color: var(--fg-dim);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.error-bar__dismiss {
+  margin-left: auto;
+  padding: 0 0.3rem;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.error-bar__dismiss:hover {
+  color: var(--fg-bright);
+}
+
+/* A single winning position on a multi-row machine. On a one-row machine the
+   whole reel lights up instead, so this simply agrees with it. */
+.reel__cell--won {
+  animation: reel-winner-pulse 1.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel__cell--won,
+  .reels__payline--won {
+    animation: none;
+  }
+}

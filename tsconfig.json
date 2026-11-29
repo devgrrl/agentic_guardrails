@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.web.json" }],
+  "compilerOptions": {
+    // Not used by tsc: this project builds through the two referenced
+    // configs. It is here because esbuild — which vitest uses to transform
+    // .tsx test files — reads the nearest tsconfig.json for its JSX setting,
+    // and without it the renderer tests fail with "React is not defined".
+    // Declaring it here avoids a vitest.config.ts, which cannot be loaded by
+    // the Electron-hosted e2e run: Electron's Node cannot require() the ESM
+    // vite that vitest's config loader pulls in.
+    "jsx": "react-jsx"
+  }
+}
